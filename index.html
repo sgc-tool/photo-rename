@@ -36,6 +36,10 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 main~*{max-width:430px;margin-inline:auto}
 details{margin-top:34px}summary{min-height:44px;font-weight:700;cursor:pointer}#wl{display:block;margin-top:14px;font-weight:700}
 #w{display:block;width:100%;height:50px;margin-top:5px;padding:0 14px;font:700 19px Meiryo,"メイリオ",JpUD,sans-serif;border:4px solid #14536c;border-radius:8px;background:#fff;color:#17181a}
+#sz{border:0;margin:16px 0 0;padding:0;font-weight:700}#sz legend{padding:0}#sz>div{display:grid;grid-template-columns:repeat(3,1fr);margin-top:5px;border:4px solid #14536c;border-radius:8px;background:#fff;overflow:hidden}
+#sz label{position:relative;display:grid;place-content:center;min-height:50px;text-align:center;font-size:15px;line-height:1.25;cursor:pointer;border-left:2px solid #14536c}#sz label:first-child{border-left:0}#sz input{position:absolute;opacity:0}#sz label:has(:checked){background:#14536c;color:#fff}#sz label:focus-within{outline-offset:-5px;outline-color:#ffc400}
+#mb{margin:7px 0 0;font-size:15px;font-weight:700;text-align:center;min-height:1.5em}
+.s.bad{border:4px solid #b3261e}.s .w{display:grid;place-content:center;height:100%;padding:8px;text-align:center;font-size:14px;font-weight:700}
 footer{font-size:14px;color:#0b2c39}
 :focus-visible,label:focus-within{outline:3px solid #0b2c39;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#out span{animation:none}}
@@ -44,31 +48,49 @@ footer{font-size:14px;color:#0b2c39}
 <div id="win"><div id="g"></div></div>
 <label id="n" for="no">受付番号・依頼番号<input id="no" type="text" inputmode="tel" autocomplete="off" placeholder="0"></label>
 <label id="wl" for="w">うしろに付ける言葉<input id="w" type="text" value="据付報告書" autocomplete="off"></label>
+<fieldset id="sz"><legend>写真の大きさ</legend><div><label><input type="radio" name="z" value="0" checked>そのまま</label><label><input type="radio" name="z" value="1600">小さく</label><label><input type="radio" name="z" value="1024">もっと<br>小さく</label></div><p id="mb" role="status"></p></fieldset>
 <button id="go" disabled>写真を選んでください</button>
 <div id="out" role="status"></div>
 <button id="nx" hidden>次の現場へ</button><p id="by">Made by SGC</p></main>
 <button id="ins" hidden>ホーム画面に置く</button>
-<details><summary>使い方</summary><p>写真を選び（何枚でも）、受付番号を入れてボタンを押します。元の写真は残り、新しい名前の写真が「ダウンロード」に入ります。2枚目からは、名前の最後に2、3、4と番号が付きます。順番は「前へ」で変えられます。</p>
+<details><summary>使い方</summary><p>写真を選び（何枚でも）、受付番号を入れてボタンを押します。元の写真は残り、新しい名前の写真が「ダウンロード」に入ります。2枚目からは、名前の最後に2、3、4と番号が付きます。順番は「前へ」で変えられます。</p><p>「小さく」はメールやLINEで送るのに、「もっと小さく」は枚数が多いときに向いています。小さくした写真はJPGになります。撮影した日時は残ります。</p><p>iPhoneの写真（HEIC）は、自動でJPGに直します。</p>
 </details>
 <footer>写真はこの端末の中だけで扱い、どこにも送りません。</footer>
 <script>{
 const $=i=>document.getElementById(i),clean=t=>t.normalize('NFKC').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim();
-let P=[],busy=false;
+let P=[],busy=false,run=false,Z=0;
+const size=()=>+document.querySelector('[name=z]:checked').value;
+const mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+'KB':(n/1e6).toFixed(1)+'MB';
+/* ---- 写真の変換：HEIC → JPG、大きさの変更 ---- */
+const isHeic=async f=>{const b=new Uint8Array(await f.slice(0,64).arrayBuffer()),t=String.fromCharCode(...b);return t.slice(4,8)==='ftyp'&&/hei[cxms]|hev[cxms]|mif1|msf1/.test(t.slice(8))&&!/avi[fs]/.test(t.slice(8))};
+let lib;
+const open_=async(f,h)=>{const u=URL.createObjectURL(f);try{const i=new Image;i.src=u;await i.decode();return i}catch(e){if(!h)throw e;const m=await(lib??=import(new URL('heic-1.6.7.js',document.baseURI)).catch(e=>{lib=null;throw e}));return await m.heicTo({blob:f,type:'bitmap'})}finally{URL.revokeObjectURL(u)}};
+// 撮影日時だけを取り出して、新しいJPGに入れ直す
+const taken=b=>{const d=new DataView(b.buffer,b.byteOffset,b.byteLength);for(let i=0;i<b.length-16;i++){if(b[i]!==69||b[i+1]!==120||b[i+2]!==105||b[i+3]!==102||b[i+4]||b[i+5])continue;const o=i+6,m=d.getUint16(o);if(m!==0x4949&&m!==0x4d4d)continue;const L=m===0x4949;
+ try{const g=(p,w)=>{const n=d.getUint16(o+p,L);for(let k=0;k<n;k++){const q=o+p+2+k*12;if(d.getUint16(q,L)===w)return q}},at=q=>{const s=String.fromCharCode(...b.subarray(o+d.getUint32(q+8,L),o+d.getUint32(q+8,L)+19));return/^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d$/.test(s)?s:null},r=d.getUint32(o+4,L),x=g(r,0x8769),y=x&&g(d.getUint32(x+8,L),0x9003),z=g(r,0x132);const v=y&&at(y)||z&&at(z);if(v)return v}catch{}}return null};
+const stamp=async(j,t)=>{if(!t)return j;const a=new Uint8Array(106),d=new DataView(a.buffer),S=(p,s)=>[...s].forEach((c,i)=>a[p+i]=c.charCodeAt(0));d.setUint16(0,0xffe1);d.setUint16(2,104);S(4,'Exif');const o=10;S(o,'MM');d.setUint16(o+2,42);d.setUint32(o+4,8);
+ const e=(p,g,y,n,v)=>{d.setUint16(o+p,g);d.setUint16(o+p+2,y);d.setUint32(o+p+4,n);d.setUint32(o+p+8,v)};d.setUint16(o+8,2);e(10,0x132,2,20,56);e(22,0x8769,4,1,38);d.setUint16(o+38,1);e(40,0x9003,2,20,76);S(o+56,t);S(o+76,t);return new Blob([j.slice(0,2),a,j.slice(2)],{type:'image/jpeg'})};
+const conv=async(f,z)=>{const h=await isHeic(f);if(!z&&!h)return f;const i=await open_(f,h),w=i.naturalWidth||i.width,t=i.naturalHeight||i.height,k=Math.min(1,z?z/Math.max(w,t):1,Math.sqrt(16e6/(w*t))),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(t*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);i.close?.();
+ const j=await new Promise(r=>c.toBlob(r,'image/jpeg',z?.82:.92));c.width=c.height=0;if(!j)throw Error('jpg');if(!h&&f.type==='image/jpeg'&&j.size>=f.size)return f;return stamp(j,taken(new Uint8Array(await(h?f:f.slice(0,3e5)).arrayBuffer())))};
+const wait=()=>P.some(x=>x.k!==Z);
+const prep=async()=>{if(run)return;run=true;let x;while(x=P.find(x=>x.k!==Z)){const z=Z;let o,bad=0;try{o=await conv(x.f,z)}catch{o=x.f;bad=1}x.o=o;x.k=z;x.bad=bad;if(bad||x.v===undefined&&o!==x.f&&await isHeic(x.f)){if(!bad){URL.revokeObjectURL(x.u);x.u=URL.createObjectURL(o)}x.v=1;draw()}else state()}run=false;state()};
 const ext=f=>{const m=/\.([a-z0-9]{2,5})$/i.exec(f.name);return m?m[1].toLowerCase():({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'})[f.type]||'jpg'};
-const name=i=>`${clean($('no').value)} ${clean($('w').value)}${i?' '+(i+1):''}`.trim()+'.'+ext(P[i].f);
+const name=i=>`${clean($('no').value)} ${clean($('w').value)}${i?' '+(i+1):''}`.trim()+'.'+(P[i].o&&P[i].o!==P[i].f?'jpg':ext(P[i].f));
 const say=t=>{const p=document.createElement('p');p.textContent=t;$('out').replaceChildren(p)};
-const state=()=>{const no=clean($('no').value),b=$('go');b.disabled=busy||!P.length||!no;b.textContent=!P.length?'写真を選んでください':!no?'番号を入れてください':`${P.length}枚の名前を変える`};
+const state=()=>{const no=clean($('no').value),b=$('go');const q=wait(),n=P.filter(x=>x.bad).length,A=P.reduce((a,x)=>a+x.f.size,0),B=P.reduce((a,x)=>a+(x.o||x.f).size,0);$('mb').textContent=!P.length?'':q?'写真を準備しています…':n?`${n}枚は変換できず、元のままです`:B===A?`合計 ${mb(A)}`:`合計 ${mb(A)} → ${mb(B)}`;b.disabled=busy||q||!P.length||!no;b.textContent=!P.length?'写真を選んでください':!no?'番号を入れてください':q?'準備しています…':`${P.length}枚の名前を変える`};
 const fit=()=>{const e=$('no');let z=40;do{e.style.fontSize=z+'px';e.style.letterSpacing=z/14+'px'}while(e.scrollWidth>e.clientWidth&&(z-=1)>=16)};
 const reset=()=>{$('nx').hidden=true;say('ここに新しい名前の写真が出ます');state()};
-const draw=()=>{const g=$('g');g.replaceChildren();P.forEach((x,i)=>{const d=document.createElement('div'),im=document.createElement('img'),b=document.createElement('b'),r=document.createElement('div');d.className='s';im.src=x.u;im.alt=`${i+1}枚目の写真`;b.textContent=i+1;
+const draw=()=>{const g=$('g');g.replaceChildren();P.forEach((x,i)=>{const d=document.createElement('div'),im=document.createElement('img'),b=document.createElement('b'),r=document.createElement('div');d.className='s'+(x.bad?' bad':'');im.src=x.u;im.onerror=()=>{const w=document.createElement('div');w.className='w';w.style.position='static';w.textContent=x.bad?'開けません':'変換中…';im.replaceWith(w)};im.alt=`${i+1}枚目の写真`;b.textContent=i+1;
 const btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=fn;r.append(e)};if(i)btn('前へ',()=>{[P[i-1],P[i]]=[P[i],P[i-1]];draw()});btn('外す',()=>{URL.revokeObjectURL(x.u);P.splice(i,1);draw()});d.append(im,b,r);g.append(d)});
 const l=document.createElement('label');l.className='s'+(P.length?'':' big');l.innerHTML=`<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 10h10l4-6h12l4 6h10v26H4z" fill="#1b3138"/><circle cx="24" cy="22" r="9" fill="#fff"/><circle cx="24" cy="22" r="5.500" fill="#1583ab"/></svg><span>${P.length?'写真を足す':'写真を選ぶ'}</span>${P.length?'':'<small>何枚でも、まとめて選べます</small>'}<input type="file" accept="image/*" multiple>`;
-l.querySelector('input').onchange=e=>{for(const f of e.target.files)P.push({f,u:URL.createObjectURL(f)});draw()};g.append(l);g.className=P.length>3?'m':'';reset()};
+l.querySelector('input').onchange=e=>{for(const f of e.target.files)P.push({f,u:URL.createObjectURL(f)});draw();prep()};g.append(l);g.className=P.length>3?'m':'';reset()};
 $('no').oninput=()=>{fit();reset()};$('w').oninput=reset;
+for(const e of document.querySelectorAll('[name=z]'))e.onchange=()=>{Z=size();try{localStorage.z=Z}catch{}reset();prep()};
+try{const e=document.querySelector(`[name=z][value="${+localStorage.z||0}"]`);if(e){e.checked=true;Z=size()}}catch{}
 $('go').onclick=async()=>{busy=true;state();$('out').replaceChildren();
 // iPhone・iPadは「共有」から保存する
-if('standalone' in navigator&&navigator.canShare){const F=P.map((x,i)=>new File([x.f],name(i),{type:x.f.type}));if(navigator.canShare({files:F})){try{await navigator.share({files:F});say('保存しました。名前を確かめてください');$('nx').hidden=false}catch{say('保存をやめました')}busy=false;state();return}}
-for(let i=0;i<P.length;i++){const a=document.createElement('a');a.href=P[i].u;a.download=name(i);document.body.append(a);a.click();a.remove();const s=document.createElement('span');s.textContent=a.download;$('out').append(s);await new Promise(r=>setTimeout(r,700))}
+if('standalone' in navigator&&navigator.canShare){const F=P.map((x,i)=>new File([x.o],name(i),{type:x.o.type||'image/jpeg'}));if(navigator.canShare({files:F})){try{await navigator.share({files:F});say('保存しました。名前を確かめてください');$('nx').hidden=false}catch{say('保存をやめました')}busy=false;state();return}}
+for(let i=0;i<P.length;i++){const a=document.createElement('a');const u=URL.createObjectURL(P[i].o);setTimeout(()=>URL.revokeObjectURL(u),6e4);a.href=u;a.download=name(i);document.body.append(a);a.click();a.remove();const s=document.createElement('span');s.textContent=a.download;$('out').append(s);await new Promise(r=>setTimeout(r,700))}
 busy=false;state();const p=document.createElement('p');p.style.marginTop='10px';p.textContent='「ダウンロード」に入っているか確かめてください';$('out').append(p);$('nx').hidden=false};
 $('nx').onclick=()=>{P.forEach(x=>URL.revokeObjectURL(x.u));P=[];$('no').value='';fit();draw();scrollTo(0,0)};
 draw();
