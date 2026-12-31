@@ -40,7 +40,7 @@ details{margin-top:34px}summary{min-height:44px;font-weight:700;cursor:pointer}#
 .sg label{position:relative;display:grid;place-content:center;min-height:50px;text-align:center;font-size:15px;line-height:1.25;cursor:pointer;border-left:2px solid #14536c}.sg label:first-child{border-left:0}.sg input{position:absolute;opacity:0}.sg label:has(:checked){background:#14536c;color:#fff}.sg label:focus-within{outline-offset:-5px;outline-color:#ffc400}
 #ws{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}#ws button,#ad{min-height:44px;padding:0 13px;border:3px solid #14536c;border-radius:22px;background:#fff;color:#0b2c39;font:700 15px Meiryo,"メイリオ",JpUD,sans-serif;cursor:pointer;max-width:100%;overflow-wrap:anywhere}#ws button[aria-pressed=true]{background:#14536c;color:#fff}#ws #ad{border-style:dashed;background:#e6f6fb}#ws .x{margin-left:-14px;padding:0 11px;border-left:0;border-radius:0 22px 22px 0;color:#b3261e}#ws .c{border-radius:22px 0 0 22px}
 #sc{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:14px;font-weight:700;cursor:pointer}#sc input{width:26px;height:26px;margin:0;accent-color:#14536c;flex:none}
-#sb{padding:10px 12px 12px;border-radius:8px;background:#ffffffb8}#sb[hidden]{display:none}#sb label{display:block;font-weight:700}#st{display:block;width:100%;height:50px;margin-top:5px;padding:0 14px;font:700 17px Meiryo,"メイリオ",JpUD,sans-serif;border:4px solid #14536c;border-radius:8px;background:#fff;color:#17181a}#sb p{margin:8px 0 0;font-size:14px}
+#sb{padding:10px 12px 12px;border-radius:8px;background:#ffffffb8}#sb[hidden]{display:none}#sb>label{display:block;font-weight:700}#st{display:block;width:100%;height:50px;margin-top:5px;padding:0 14px;font:700 17px Meiryo,"メイリオ",JpUD,sans-serif;border:4px solid #14536c;border-radius:8px;background:#fff;color:#17181a}#sb p{margin:8px 0 0;font-size:14px}
 #sh{display:block;width:100%;min-height:58px;margin-top:14px;border:0;border-radius:29px;background:#14536c;color:#fff;font:700 18px Meiryo,"メイリオ",JpUD,sans-serif;cursor:pointer}#sh[hidden]{display:none}
 #rn[hidden]{display:none}
 #mb{margin:7px 0 0;font-size:15px;font-weight:700;text-align:center;min-height:1.5em}
@@ -57,7 +57,7 @@ footer{font-size:14px;color:#0b2c39}
 <div id="ws" role="group" aria-label="よく使う言葉"></div></div>
 <fieldset class="sg" id="sz"><legend>写真の大きさ</legend><div><label><input type="radio" name="z" value="0" checked>そのまま</label><label><input type="radio" name="z" value="1600">小さく</label><label><input type="radio" name="z" value="1024">もっと<br>小さく</label></div><p id="mb" role="status"></p></fieldset>
 <label id="sc" for="so"><input type="checkbox" id="so">写真に文字を入れる</label>
-<div id="sb" hidden><label for="st">現場名（なくてもOK）<input id="st" type="text" autocomplete="off"></label><p><span id="sp">番号・言葉・現場名・撮影日</span>が、写真の左下に入ります。撮影日が分からない写真には、日付は入りません。</p></div>
+<div id="sb" hidden><label for="st">現場名（なくてもOK）<input id="st" type="text" autocomplete="off"></label><fieldset class="sg" id="ps"><legend>黒板の場所</legend><div><label><input type="radio" name="p" value="tl">左上</label><label><input type="radio" name="p" value="tr">右上</label><label><input type="radio" name="p" value="bl" checked>左下</label><label><input type="radio" name="p" value="br">右下</label></div></fieldset><p><span id="sp">番号・言葉・現場名・撮影日</span>が、写真に入ります。撮影日が分からない写真には、日付は入りません。</p></div>
 <button id="go" disabled>写真を選んでください</button>
 <div id="out" role="status"></div>
 <button id="sh" hidden>LINEやメールで送る</button>
@@ -82,7 +82,8 @@ const stamp=async(j,t)=>{if(!t)return j;const a=new Uint8Array(106),d=new DataVi
  const e=(p,g,y,n,v)=>{d.setUint16(o+p,g);d.setUint16(o+p+2,y);d.setUint32(o+p+4,n);d.setUint32(o+p+8,v)};d.setUint16(o+8,2);e(10,0x132,2,20,56);e(22,0x8769,4,1,38);d.setUint16(o+38,1);e(40,0x9003,2,20,76);S(o+56,t);S(o+76,t);return new Blob([j.slice(0,2),a,j.slice(2)],{type:'image/jpeg'})};
 // 左下に黒板のような札を書く
 const FN='Meiryo,"メイリオ",JpUD,sans-serif';
-const board=async(x,W,H,L)=>{try{await document.fonts.load('700 20px JpUD',L.join(''))}catch{}let z=Math.max(14,Math.round(Math.min(W,H)*.042));const S=()=>{x.font=`700 ${z}px ${FN}`;return Math.max(...L.map(t=>x.measureText(t).width))};let w=S();const m=Math.round(z*.6);while(w>W-z*2.6&&z>8){z=z*.94;w=S()}const p=z*.65,l=z*1.45,h=l*L.length+p*1.5,X=m,Y=H-m-h;x.fillStyle='#17493a';x.fillRect(X,Y,w+p*2,h);x.strokeStyle='#fff';x.lineWidth=Math.max(1,z*.08);x.strokeRect(X+z*.18,Y+z*.18,w+p*2-z*.36,h-z*.36);x.fillStyle='#fff';x.textBaseline='middle';L.forEach((t,i)=>x.fillText(t,X+p,Y+p*.75+l*(i+.5)))};
+const pos=()=>document.querySelector('[name=p]:checked').value;
+const board=async(x,W,H,L)=>{try{await document.fonts.load('700 20px JpUD',L.join(''))}catch{}let z=Math.max(14,Math.round(Math.min(W,H)*.042));const S=()=>{x.font=`700 ${z}px ${FN}`;return Math.max(...L.map(t=>x.measureText(t).width))};let w=S();const m=Math.round(z*.6);while(w>W-z*2.6&&z>8){z=z*.94;w=S()}const p=z*.65,l=z*1.45,h=l*L.length+p*1.5,C=pos(),X=C[1]==='l'?m:W-m-w-p*2,Y=C[0]==='t'?m:H-m-h;x.fillStyle='#17493a';x.fillRect(X,Y,w+p*2,h);x.strokeStyle='#fff';x.lineWidth=Math.max(1,z*.08);x.strokeRect(X+z*.18,Y+z*.18,w+p*2-z*.36,h-z*.36);x.fillStyle='#fff';x.textBaseline='middle';L.forEach((t,i)=>x.fillText(t,X+p,Y+p*.75+l*(i+.5)))};
 const lines=()=>$('so').checked?[ren()?`${clean($('no').value)} ${clean($('w').value)}`.trim():'',$('st').value.trim()].filter(Boolean):null;
 const conv=async(X,z,S)=>{let f=X.f,h=await isHeic(f);if(!z&&!h&&!S)return f;if(X.d===undefined)X.d=taken(new Uint8Array(await(h?f:f.slice(0,3e5)).arrayBuffer()));if(h&&X.j){if(!z&&!S)return X.j;f=X.j}
 const i=await open_(f,h&&!X.j),w=i.naturalWidth||i.width,t=i.naturalHeight||i.height,k=Math.min(1,z?z/Math.max(w,t):1,Math.sqrt(16e6/(w*t))),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(t*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);i.close?.();
@@ -92,7 +93,7 @@ const wait=()=>P.some(x=>x.k!==K);
 const show=x=>{if(x.o===x.sh)return;URL.revokeObjectURL(x.u);x.sh=x.o;x.u=URL.createObjectURL(x.o);if(x.im?.isConnected)x.im.src=x.u;else draw()};
 const prep=async()=>{if(run)return;run=true;let x;while(x=P.find(x=>x.k!==K)){const k=K,z=Z,S=lines();let o,bad=false;try{if(await isHeic(x.f)&&!x.j)x.j=await conv(x,0,null);o=await conv(x,z,S)}catch{o=x.f;bad=true}const b=!!x.bad;x.o=o;x.k=k;x.bad=bad;if(!bad)show(x);if(b!==bad)draw();state()}run=false;state()};
 // 文字を打っている間は、打ち終わるまで待つ
-const again=()=>{const S=lines();K=Z+(S?JSON.stringify(S):'');clearTimeout(T);T=setTimeout(prep,S?500:0)};
+const again=()=>{const S=lines();K=Z+(S?pos()+JSON.stringify(S):'');clearTimeout(T);T=setTimeout(prep,S?500:0)};
 const ext=f=>{const m=/\.([a-z0-9]{2,5})$/i.exec(f.name);return m?m[1].toLowerCase():({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/heic':'heic','image/heif':'heif'})[f.type]||'jpg'};
 const numb=x=>/^\d+\.\w+$/.test(x.f.name);
 const ren=()=>document.querySelector('[name=m]:checked').value==='1',base=i=>P[i].f.name.replace(/\.[a-z0-9]{2,5}$/i,'')||'写真';
@@ -105,7 +106,7 @@ const draw=()=>{const g=$('g');g.replaceChildren();P.forEach((x,i)=>{const d=doc
 const btn=(t,fn)=>{const e=document.createElement('button');e.textContent=t;e.onclick=fn;r.append(e)};if(i)btn('前へ',()=>{[P[i-1],P[i]]=[P[i],P[i-1]];draw()});btn('外す',()=>{URL.revokeObjectURL(x.u);P.splice(i,1);draw()});d.append(im,b,r);g.append(d)});
 const l=document.createElement('label');l.className='s'+(P.length?'':' big');l.innerHTML=`<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 10h10l4-6h12l4 6h10v26H4z" fill="#1b3138"/><circle cx="24" cy="22" r="9" fill="#fff"/><circle cx="24" cy="22" r="5.500" fill="#1583ab"/></svg><span>${P.length?'写真を足す':'写真を選ぶ'}</span>${P.length?'':'<small>何枚でも、まとめて選べます</small>'}<input type="file" accept="${!ren()&&/Android/.test(navigator.userAgent)?'image/*,application/octet-stream':'image/*'}" multiple>`;
 l.querySelector('input').onchange=e=>{for(const f of e.target.files)P.push({f,u:URL.createObjectURL(f)});draw()};g.append(l);g.className=P.length>3?'m':'';reset()};
-$('no').oninput=()=>{fit();reset()};$('st').oninput=reset;$('so').onchange=()=>{$('sb').hidden=!$('so').checked;reset()};
+$('no').oninput=()=>{fit();reset()};$('st').oninput=reset;for(const e of document.querySelectorAll('[name=p]'))e.onchange=()=>{try{localStorage.p=pos()}catch{}reset()};try{const e=['tl','tr','br'].includes(localStorage.p)&&document.querySelector(`[name=p][value=${localStorage.p}]`);if(e)e.checked=true}catch{}$('so').onchange=()=>{$('sb').hidden=!$('so').checked;reset()};
 /* ---- よく使う言葉 ---- */
 const W=['据付報告書','設置前','設置','撤去','撤去後','移動'];let M=[];try{const m=JSON.parse(localStorage.w||'[]');if(Array.isArray(m))M=m.filter(t=>typeof t==='string')}catch{}
 const keep=()=>{try{localStorage.w=JSON.stringify(M)}catch{}words()};
