@@ -75,7 +75,7 @@ footer{font-size:14px;color:#0b2c39}
 <button id="ins" hidden>ホーム画面に置く</button>
 <details><summary>使い方</summary><p>写真を選び（何枚でも）、受付番号を入れてボタンを押します。元の写真は残り、新しい名前の写真が「ダウンロード」に入ります。2枚目からは、名前の最後に2、3、4と番号が付きます。順番は「前へ」で変えられます。</p><p>よく使う言葉は、ボタンを押すだけで入ります。上の欄に言葉を打って「＋この言葉を足す」を押すと、ボタンが増えます。</p><p>LINEで送ると、LINEの決まりで写真の名前が変わることがあります。名前ごと渡したいときは、メールかパソコンで送ってください。</p><p>写真の名前を「元のまま」にすると、名前は変えずに、大きさを変える・JPGに直す・文字を入れるだけができます。Androidでは、写真を選んだあとに「元のまま」を押すと、元の名前を調べるために、写真をもう一度選ぶ画面が開きます。</p><p>「小さく」はメールやLINEで送るのに、「もっと小さく」は枚数が多いときに向いています。小さくした写真はJPGになります。撮影した日時は残ります。</p><p>iPhoneの写真（HEIC）は、自動でJPGに直します。</p>
 </details>
-<details id="kd"><summary>会社の決まりを読み込む</summary><p>会社からもらったリンクを、下の欄に貼り付けて「読み込む」を押します。会社ごとに、必要な写真の枠が出るようになります。決まりは、このスマホの中にだけ残ります。</p><input id="kt" type="text" autocomplete="off" aria-label="もらったリンク"><button id="rd">読み込む</button> <button id="dl" hidden>決まりを消す</button><p id="km" role="status"></p></details>
+<details id="kd"><summary>会社の決まりを読み込む</summary><p>会社からもらったリンクを、下の欄に貼り付けて「読み込む」を押します。もらった文をまるごと貼っても大丈夫です。会社ごとに、必要な写真の枠が出るようになります。決まりは、このスマホの中にだけ残ります。</p><input id="kt" type="text" autocomplete="off" aria-label="もらったリンク"><button id="rd">読み込む</button> <button id="dl" hidden>決まりを消す</button><p id="km" role="status"></p></details>
 <footer>写真はこの端末の中だけで扱います。自分で送るまで、どこにも送りません。</footer>
 <script>{
 const $=i=>document.getElementById(i),clean=t=>t.normalize('NFKC').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim();
@@ -141,9 +141,9 @@ $('w').oninput=()=>{words();reset()};words();
 const view=()=>{const R=ren(),C=co();$('rn').hidden=!R;$('wb').hidden=C;$('cb').hidden=$('cs').hidden=!C;$('stl').hidden=C;$('sp').textContent=C?'番号・写真の種類・設置先名・撮影日':R?'番号・言葉・現場名・撮影日':'現場名・撮影日';if(!C)return;
  const mk=(e,L,on,fn)=>e.replaceChildren(...L.map((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=o.n;b.setAttribute('aria-pressed',i===on);b.onclick=()=>{const old=job().p;fn(i);try{localStorage.c=ci+','+ji}catch{}place(old);view();draw()};return b}));
  mk($('cl'),R_.c,ci,i=>{const n=job().n;ci=i;ji=Math.max(0,R_.c[i].j.findIndex(j=>j.n===n))});mk($('jb'),R_.c[ci].j,ji,i=>ji=i)};
-const read=t=>{const m=/(?:#k=|^)([\w-]{20,20000})\s*$/.exec(t.trim());if(!m)throw 0;const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),S=(v,n)=>{if(typeof v!=='string'||!v||v.length>n)throw 0;return v},A=v=>{if(!Array.isArray(v)||!v.length||v.length>40)throw 0;return v};return{c:A(o.c).map(c=>({n:S(c.n,30),f:S(c.f,80),j:A(c.j).map(j=>({n:S(j.n,30),p:A(j.p).map(p=>S(p,30)),...(j.f?{f:S(j.f,80)}:{})}))}))}};
+const read=async t=>{const m=/#([kz])=([\w-]{20,20000})/.exec(t);if(!m)throw 0;const B=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let o;if(m[1]==='k')o=JSON.parse(new TextDecoder().decode(B));else{const x=await new Response(new Blob([B]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();o={c:x.split('\n').map(l=>{const[n,f,...j]=l.split(';');return{n,f,j:j.map(q=>{const[n,p]=q.split('=');return{n,p:p.split(',')}})}})}}const S=(v,n)=>{if(typeof v!=='string'||!v||v.length>n)throw 0;return v},A=v=>{if(!Array.isArray(v)||!v.length||v.length>40)throw 0;return v};return{c:A(o.c).map(c=>({n:S(c.n,30),f:S(c.f,80),j:A(c.j).map(j=>({n:S(j.n,30),p:A(j.p).map(p=>S(p,30)),...(j.f?{f:S(j.f,80)}:{})}))}))}};
 const use=(o,go)=>{R_=o;$('m2').hidden=$('dl').hidden=!o;if(!o||go)ci=ji=0;const v=o?'2':'1';document.querySelector(`[name=m][value="${v}"]`).checked=true;if(o)place();view();draw()};
-const load=t=>{let o;try{o=read(t)}catch{$('km').textContent='読み込めませんでした。リンクを最後まで貼り付けてください';$('kd').open=true;return}try{localStorage.k=JSON.stringify(o)}catch{}use(o,1);$('kt').value='';$('km').textContent=`読み込みました：${o.c.map(c=>c.n).join('・')}`;say('会社の決まりを読み込みました');scrollTo(0,0)};
+const load=async t=>{let o;try{o=await read(t)}catch{$('km').textContent='読み込めませんでした。リンクを最後まで貼り付けてください';$('kd').open=true;return}try{localStorage.k=JSON.stringify(o)}catch{}use(o,1);$('kt').value='';$('km').textContent=`読み込みました：${o.c.map(c=>c.n).join('・')}`;say('会社の決まりを読み込みました');scrollTo(0,0)};
 $('rd').onclick=()=>load($('kt').value);$('dl').onclick=()=>{try{localStorage.removeItem('k')}catch{}use(null);$('km').textContent='決まりを消しました'};
 /* ---- 送る ---- */
 const files=()=>P.map((x,i)=>new File([x.o],name(i),{type:x.o.type||'image/jpeg'}));
@@ -160,7 +160,7 @@ for(let i=0;i<P.length;i++){const a=document.createElement('a');const u=URL.crea
 busy=false;state();const p=document.createElement('p');p.style.marginTop='10px';p.textContent='「ダウンロード」に入っているか確かめてください';$('out').append(p);$('nx').hidden=false;$('sh').hidden=!can()};
 $('nx').onclick=()=>{P.forEach(x=>URL.revokeObjectURL(x.u));P=[];$('no').value=$('st').value=$('si').value='';fit();draw();scrollTo(0,0)};
 try{const o=JSON.parse(localStorage.k||'null');if(o?.c?.length){const[a,b]=(localStorage.c||'0,0').split(',').map(Number);R_=o;if(o.c[a]){ci=a;if(o.c[a].j[b])ji=b}use(o)}}catch{R_=null}
-const hash=()=>{if(location.hash.startsWith('#k=')){const h=location.hash;try{if(localStorage.k===JSON.stringify(read(h)))return}catch{}load(h)}};addEventListener('hashchange',hash);
+const hash=async()=>{if(/^#[kz]=/.test(location.hash)){const h=location.hash;try{if(localStorage.k===JSON.stringify(await read(h)))return}catch{}load(h)}};addEventListener('hashchange',hash);
 draw();hash();
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ins').hidden=false});addEventListener('appinstalled',()=>$('ins').hidden=true);
 $('ins').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('ins').hidden=true};
