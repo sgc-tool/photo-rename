@@ -32,7 +32,7 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 @keyframes drop{from{transform:translateY(-130px);opacity:0}}
 #nx{width:100%;min-height:52px;margin-top:14px;border:3px solid #14536c;border-radius:8px;background:#fff;color:#0b2c39;font:700 17px Meiryo,"メイリオ",JpUD,sans-serif}
 #by{margin:16px 0 -6px;text-align:center;font-weight:800;font-size:16px;letter-spacing:.04em}
-#ins{display:block;width:100%;min-height:52px;margin-top:30px;border:3px solid #14536c;border-radius:8px;background:#fff;color:#0b2c39;font:700 17px Meiryo,"メイリオ",JpUD,sans-serif}#ins[hidden]{display:none}
+#ip{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:#fff;font-size:15px}#ip b{color:#b3261e}#ins{display:block;width:100%;min-height:52px;margin-top:30px;border:3px solid #14536c;border-radius:8px;background:#fff;color:#0b2c39;font:700 17px Meiryo,"メイリオ",JpUD,sans-serif}#ins[hidden]{display:none}
 main~*{max-width:430px;margin-inline:auto}
 details{margin-top:34px}summary{min-height:44px;font-weight:700;cursor:pointer}#wl{display:block;margin-top:14px;font-weight:700}
 #w{display:block;width:100%;height:50px;margin-top:5px;padding:0 14px;font:700 19px Meiryo,"メイリオ",JpUD,sans-serif;border:4px solid #14536c;border-radius:8px;background:#fff;color:#17181a}
@@ -68,6 +68,7 @@ footer{font-size:14px;color:#0b2c39}
 <label id="sc" for="so"><input type="checkbox" id="so">写真に文字を入れる</label>
 <div id="sb" hidden><label for="st" id="stl">現場名（なくてもOK）<input id="st" type="text" autocomplete="off"></label><fieldset class="sg" id="ps"><legend>黒板の場所</legend><div><label><input type="radio" name="p" value="tl">左上</label><label><input type="radio" name="p" value="tr">右上</label><label><input type="radio" name="p" value="bl" checked>左下</label><label><input type="radio" name="p" value="br">右下</label></div></fieldset><p><span id="sp">番号・言葉・現場名・撮影日</span>が、写真に入ります。撮影日が分からない写真には、日付は入りません。</p></div>
 <button id="go" disabled>写真を選んでください</button>
+<p id="ip" hidden>次に出る画面で、<b>「"ファイル"に保存」</b>を選んでください。「画像を保存」を選ぶと、付けた名前が消えます。</p>
 <div id="out" role="status"></div>
 <button id="sh" hidden>LINEやメールで送る</button>
 <button id="nx" hidden>次の現場へ</button><p id="by">Made by SGC</p></main>
@@ -150,9 +151,11 @@ const can=()=>{try{return!!navigator.canShare?.({files:files()})}catch{return fa
 $('sh').onclick=async()=>{try{await navigator.share({files:files()})}catch(e){if(e.name!=='AbortError')say('送れませんでした。「ダウンロード」の写真から送ってください')}};
 for(const e of document.querySelectorAll('[name=z]'))e.onchange=()=>{Z=size();try{localStorage.z=Z}catch{}reset()};
 try{const e=document.querySelector(`[name=z][value="${+localStorage.z||0}"]`);if(e){e.checked=true;Z=size()}}catch{}
+const done=F=>{$('out').replaceChildren();for(const f of F){const s=document.createElement('span');s.textContent=`${f.name}（${mb(f.size)}）`;$('out').append(s)}const p=document.createElement('p');p.style.marginTop='10px';p.textContent='この名前で渡しました。「ファイル」アプリの、保存した場所で確かめてください。元の写真は、写真アプリにそのまま残っています';$('out').append(p)};
+$('ip').hidden=!('standalone' in navigator);
 $('go').onclick=async()=>{busy=true;state();$('out').replaceChildren();
 // iPhone・iPadは「共有」から保存する
-if('standalone' in navigator&&navigator.canShare){const F=files();if(navigator.canShare({files:F})){try{await navigator.share({files:F});say('できました。名前を確かめてください');$('nx').hidden=false}catch{say('途中でやめました')}busy=false;state();return}}
+if('standalone' in navigator&&navigator.canShare){const F=files();if(navigator.canShare({files:F})){try{await navigator.share({files:F});done(F);$('nx').hidden=false}catch{say('途中でやめました')}busy=false;state();return}}
 for(let i=0;i<P.length;i++){const a=document.createElement('a');const u=URL.createObjectURL(P[i].o);setTimeout(()=>URL.revokeObjectURL(u),6e4);a.href=u;a.download=name(i);document.body.append(a);a.click();a.remove();const s=document.createElement('span');s.textContent=a.download;$('out').append(s);await new Promise(r=>setTimeout(r,700))}
 busy=false;state();const p=document.createElement('p');p.style.marginTop='10px';p.textContent='「ダウンロード」に入っているか確かめてください';$('out').append(p);$('nx').hidden=false;$('sh').hidden=!can()};
 $('nx').onclick=()=>{P.forEach(x=>URL.revokeObjectURL(x.u));P=[];$('no').value=$('st').value=$('si').value='';fit();draw();scrollTo(0,0)};
