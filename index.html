@@ -157,7 +157,7 @@ for(let i=0;i<P.length;i++){const a=document.createElement('a');const u=URL.crea
 busy=false;state();const p=document.createElement('p');p.style.marginTop='10px';p.textContent='「ダウンロード」に入っているか確かめてください';$('out').append(p);$('nx').hidden=false;$('sh').hidden=!can()};
 $('nx').onclick=()=>{P.forEach(x=>URL.revokeObjectURL(x.u));P=[];$('no').value=$('st').value=$('si').value='';fit();draw();scrollTo(0,0)};
 try{const o=JSON.parse(localStorage.k||'null');if(o?.c?.length){const[a,b]=(localStorage.c||'0,0').split(',').map(Number);R_=o;if(o.c[a]){ci=a;if(o.c[a].j[b])ji=b}use(o)}}catch{R_=null}
-const hash=()=>{if(location.hash.startsWith('#k=')){const h=location.hash;history.replaceState(null,'',location.pathname);load(h)}};addEventListener('hashchange',hash);
+const hash=()=>{if(location.hash.startsWith('#k=')){const h=location.hash;try{if(localStorage.k===JSON.stringify(read(h)))return}catch{}load(h)}};addEventListener('hashchange',hash);
 draw();hash();
 let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ins').hidden=false});addEventListener('appinstalled',()=>$('ins').hidden=true);
 $('ins').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('ins').hidden=true};
