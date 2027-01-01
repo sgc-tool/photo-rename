@@ -71,7 +71,7 @@ footer{font-size:14px;color:#0b2c39}
 <p id="lk" role="status" hidden></p>
 <div id="rn"><h2 class="st" id="h4" hidden>番号と設置先名を入れる</h2><label id="n" for="no">受付番号・依頼番号<input id="no" type="text" inputmode="tel" autocomplete="off" placeholder="0"></label>
 <div id="cb" hidden><label for="si">設置先名<input id="si" type="text" autocomplete="off"></label></div>
-<div id="wb"><label id="wl" for="w">うしろに付ける言葉<input id="w" type="text" value="据付報告書" autocomplete="off"></label>
+<div id="wb"><label id="wl" for="w">うしろに付ける言葉<input id="w" type="text" placeholder="なし（番号だけ）" value="据付報告書" autocomplete="off"></label>
 <div id="ws" role="group" aria-label="よく使う言葉"></div></div></div>
 <div id="pv" hidden><b>新しい名前</b><div id="pl"></div></div>
 <fieldset class="sg" id="sz"><legend>写真の大きさ</legend><div><label><input type="radio" name="z" value="0" checked>そのまま</label><label><input type="radio" name="z" value="1600">小さく</label><label><input type="radio" name="z" value="1024">もっと<br>小さく</label></div></fieldset>
@@ -84,12 +84,14 @@ footer{font-size:14px;color:#0b2c39}
 <button id="sh" hidden>LINEやメールで送る</button>
 <button id="nx" hidden>次の現場へ</button><p id="by">Made by SGC</p></main>
 <button id="ins" hidden>ホーム画面に置く</button>
-<details><summary>使い方</summary><p>「会社で選ぶ」のときは、黄色く光っている所を上から順にやるだけです。写真の大きさや文字は、上の「くわしい設定」で変えられます。</p><p>写真を選び（何枚でも）、受付番号を入れてボタンを押します。元の写真は残り、新しい名前の写真が「ダウンロード」に入ります。2枚目からは、名前の最後に2、3、4と番号が付きます。順番は「前へ」で変えられます。</p><p>よく使う言葉は、ボタンを押すだけで入ります。上の欄に言葉を打って「＋この言葉を足す」を押すと、ボタンが増えます。</p><p>LINEで送ると、LINEの決まりで写真の名前が変わることがあります。名前ごと渡したいときは、メールかパソコンで送ってください。</p><p>写真の名前を「元のまま」にすると、名前は変えずに、大きさを変える・JPGに直す・文字を入れるだけができます。Androidでは、写真を選んだあとに「元のまま」を押すと、元の名前を調べるために、写真をもう一度選ぶ画面が開きます。</p><p>「小さく」はメールやLINEで送るのに、「もっと小さく」は枚数が多いときに向いています。小さくした写真はJPGになります。撮影した日時は残ります。</p><p>iPhoneの写真（HEIC）は、自動でJPGに直します。</p>
+<details><summary>使い方</summary><p>「会社で選ぶ」のときは、黄色く光っている所を上から順にやるだけです。写真の大きさや文字は、上の「くわしい設定」で変えられます。</p><p>写真を選び（何枚でも）、受付番号を入れてボタンを押します。元の写真は残り、新しい名前の写真が「ダウンロード」に入ります。2枚目からは、名前の最後に2、3、4と番号が付きます。順番は「前へ」で変えられます。</p><p>よく使う言葉は、ボタンを押すだけで入ります。「なし」を押すと、番号だけの名前になります。上の欄に言葉を打って「＋この言葉を足す」を押すと、ボタンが増えます。</p><p>LINEで送ると、LINEの決まりで写真の名前が変わることがあります。名前ごと渡したいときは、メールかパソコンで送ってください。</p><p>写真の名前を「元のまま」にすると、名前は変えずに、大きさを変える・JPGに直す・文字を入れるだけができます。Androidでは、写真を選んだあとに「元のまま」を押すと、元の名前を調べるために、写真をもう一度選ぶ画面が開きます。</p><p>「小さく」はメールやLINEで送るのに、「もっと小さく」は枚数が多いときに向いています。小さくした写真はJPGになります。撮影した日時は残ります。</p><p>iPhoneの写真（HEIC）は、自動でJPGに直します。</p>
 </details>
 <details id="kd"><summary>会社の決まりを読み込む</summary><p>会社のQRを、スマホのカメラで写して、出てきたリンクを押すだけで入ります。</p><p>リンクをもらったときは、下の欄に貼り付けて「読み込む」を押します。もらった文をまるごと貼っても大丈夫です。会社ごとに、必要な写真の枠が出るようになります。決まりは、このスマホの中にだけ残ります。</p><input id="kt" type="text" autocomplete="off" aria-label="もらったリンク"><button id="rd">読み込む</button> <button id="dl" hidden>決まりを消す</button><p id="km" role="status"></p></details>
 <footer>写真はこの端末の中だけで扱います。自分で送るまで、どこにも送りません。</footer>
 <script>{
 const $=i=>document.getElementById(i),clean=t=>t.normalize('NFKC').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim();
+// 「なし」は、言葉を付けない
+const wd=()=>{const v=clean($('w').value);return v==='なし'?'':v};
 let P=[],busy=false,run=false,Z=0,T;
 const size=()=>+document.querySelector('[name=z]:checked').value;
 const mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+'KB':(n/1e6).toFixed(1)+'MB';
@@ -106,7 +108,7 @@ const stamp=async(j,t)=>{if(!t)return j;const a=new Uint8Array(106),d=new DataVi
 const FN='Meiryo,"メイリオ",JpUD,sans-serif';
 const pos=()=>document.querySelector('[name=p]:checked').value;
 const board=async(x,W,H,L)=>{try{await document.fonts.load('700 20px JpUD',L.join(''))}catch{}let z=Math.max(14,Math.round(Math.min(W,H)*.042));const S=()=>{x.font=`700 ${z}px ${FN}`;return Math.max(...L.map(t=>x.measureText(t).width))};let w=S();const m=Math.round(z*.6);while(w>W-z*2.6&&z>8){z=z*.94;w=S()}const p=z*.65,l=z*1.45,h=l*L.length+p*1.5,C=pos(),X=C[1]==='l'?m:W-m-w-p*2,Y=C[0]==='t'?m:H-m-h;x.fillStyle='#17493a';x.fillRect(X,Y,w+p*2,h);x.strokeStyle='#fff';x.lineWidth=Math.max(1,z*.08);x.strokeRect(X+z*.18,Y+z*.18,w+p*2-z*.36,h-z*.36);x.fillStyle='#fff';x.textBaseline='middle';L.forEach((t,i)=>x.fillText(t,X+p,Y+p*.75+l*(i+.5)))};
-const lines=x=>$('so').checked?[ren()?`${clean($('no').value)} ${co()?lab(x):clean($('w').value)}`.trim():'',$(co()?'si':'st').value.trim()].filter(Boolean):null;
+const lines=x=>$('so').checked?[ren()?`${clean($('no').value)} ${co()?lab(x):wd()}`.trim():'',$(co()?'si':'st').value.trim()].filter(Boolean):null;
 const key=x=>{const S=lines(x);return Z+(S?pos()+JSON.stringify(S):'')};
 const conv=async(X,z,S)=>{let f=X.f,h=await isHeic(f);if(!z&&!h&&!S)return f;if(X.d===undefined)X.d=taken(new Uint8Array(await(h?f:f.slice(0,3e5)).arrayBuffer()));if(h&&X.j){if(!z&&!S)return X.j;f=X.j}
 const i=await open_(f,h&&!X.j),w=i.naturalWidth||i.width,t=i.naturalHeight||i.height,k=Math.min(1,z?z/Math.max(w,t):1,Math.sqrt(16e6/(w*t))),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(t*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);i.close?.();
@@ -129,7 +131,7 @@ const place=old=>{const p=job().p,L=P.map(x=>old&&x.s!=null?old[x.s]:null);P.for
 const form=(i,h='')=>{const F=job().f||R_.c[ci].f;return F.replaceAll('{番号}',clean($('no').value)).replaceAll('{設置先}',clean($('si').value)||h).replaceAll('{写真}',clean(lab(P[i]))).replaceAll('{連番}',i+1).replaceAll('{2から}',i?i+1:'').replace(/\s+/g,' ').trim()};
 const site=()=>(job().f||R_.c[ci].f).includes('{設置先}');
 const ren=()=>mode()!=='0',base=i=>P[i].f.name.replace(/\.[a-z0-9]{2,5}$/i,'')||'写真';
-const name=(i,h)=>(co()?form(i,h)+(n=>n?` (${n})`:'')(P.slice(0,i).filter((x,k)=>form(k)===form(i)).length):ren()?`${clean($('no').value)} ${clean($('w').value)}${i?' '+(i+1):''}`.trim():base(i)+(n=>n?` (${n})`:'')(P.slice(0,i).filter((x,k)=>base(k)===base(i)).length))+'.'+(P[i].o&&P[i].o!==P[i].f?'jpg':ext(P[i].f));
+const name=(i,h)=>(co()?form(i,h)+(n=>n?` (${n})`:'')(P.slice(0,i).filter((x,k)=>form(k)===form(i)).length):ren()?[clean($('no').value),wd(),i?i+1:''].filter(Boolean).join(' '):base(i)+(n=>n?` (${n})`:'')(P.slice(0,i).filter((x,k)=>base(k)===base(i)).length))+'.'+(P[i].o&&P[i].o!==P[i].f?'jpg':ext(P[i].f));
 const say=t=>{const p=document.createElement('p');p.textContent=t;$('out').replaceChildren(p)};
 const pv=()=>{const on=ren()&&!!clean($('no').value)&&(!co()||sp_>1);$('pv').hidden=!on;if(!on)return;const Q=P;if(!P.length)P=(co()?job().p.map((_,s)=>s):[null]).map(s=>({s,f:{name:'a.jpg',type:'image/jpeg'}}));let L;try{L=P.map((_,i)=>name(i,'（設置先名）'))}finally{P=Q}$('pl').replaceChildren(...L.map(t=>{const e=document.createElement('span');e.textContent=t;return e}))};
 const state=()=>{pv();$('mn').textContent=[mode()==='1'?'名前を変える':mode()==='0'?'元の名前':'',{0:'大きさそのまま',1600:'小さく',1024:'もっと小さく'}[Z],$('so').checked?'文字あり':'文字なし'].filter(Boolean).join('・');const no=clean($('no').value),b=$('go');const q=wait(),n=P.filter(x=>x.bad).length,A=P.reduce((a,x)=>a+x.f.size,0),B=P.reduce((a,x)=>a+(x.o||x.f).size,0);$('mb').textContent=!P.length?'':q?'写真を準備しています…':n?`${n}枚は変換できず、元のままです`:B===A?`合計 ${mb(A)}`:`合計 ${mb(A)} → ${mb(B)}`;const R=ren(),D=P.some(x=>x.o&&x.o!==x.f);const s_=co()&&site()&&!clean($('si').value);b.disabled=busy||q||!P.length||(R?!no||s_:!D);b.textContent=!P.length?'写真を選んでください':R&&!no?'番号を入れてください':s_?'設置先名を入れてください':q?'準備しています…':!R?(D?`${P.length}枚を保存する`:Z?'もう十分小さい写真です':'大きさか文字を選ぶ'):co()?(free().length?`足りないまま保存する（${P.length}枚）`:`${P.length}枚を保存する`):`${P.length}枚の名前を変える`;look()};
@@ -148,9 +150,9 @@ if(co()){const p=job().p;p.forEach((t,k)=>{const i=P.findIndex(x=>x.s===k);g.app
 else{g.append(...T_,pick(null,P.length?'写真を足す':'写真を選ぶ'));g.className=P.length>3?'m':''}reset()};
 $('no').oninput=()=>{fit();reset()};$('st').oninput=$('si').oninput=reset;for(const e of document.querySelectorAll('[name=p]'))e.onchange=()=>{try{localStorage.p=pos()}catch{}reset()};try{const e=['tl','tr','br'].includes(localStorage.p)&&document.querySelector(`[name=p][value=${localStorage.p}]`);if(e)e.checked=true}catch{}$('so').onchange=()=>{$('sb').hidden=!$('so').checked;reset()};
 /* ---- よく使う言葉 ---- */
-const W=['据付報告書','設置前','設置','撤去','撤去後','移動'];let M=[];try{const m=JSON.parse(localStorage.w||'[]');if(Array.isArray(m))M=m.filter(t=>typeof t==='string')}catch{}
+const W=['据付報告書','設置前','設置','撤去','撤去後','移動','なし'];let M=[];try{const m=JSON.parse(localStorage.w||'[]');if(Array.isArray(m))M=m.filter(t=>typeof t==='string'&&t!=='なし')}catch{}
 const keep=()=>{try{localStorage.w=JSON.stringify(M)}catch{}words()};
-const words=()=>{const v=clean($('w').value),B=(t,fn,c)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.className=c||'';e.onclick=fn;return e},L=[];for(const t of[...W,...M]){const own=!W.includes(t),e=B(t,()=>{$('w').value=t;words();reset()},own?'c':'');e.setAttribute('aria-pressed',t===v);const g=document.createElement('div');g.style.display='flex';g.append(e);if(own){const q=B('×',()=>{M=M.filter(m=>m!==t);keep()},'x');q.setAttribute('aria-label',t+'を消す');q.style.marginLeft='-3px';g.append(q)}L.push(g)}if(v&&![...W,...M].includes(v)){const e=B('＋この言葉を足す',()=>{M.push(v);keep()});e.id='ad';L.push(e)}$('ws').replaceChildren(...L)};
+const words=()=>{const v=clean($('w').value)||'なし',B=(t,fn,c)=>{const e=document.createElement('button');e.type='button';e.textContent=t;e.className=c||'';e.onclick=fn;return e},L=[];for(const t of[...W,...M]){const own=!W.includes(t),e=B(t,()=>{$('w').value=t==='なし'?'':t;words();reset()},own?'c':'');e.setAttribute('aria-pressed',t===v);const g=document.createElement('div');g.style.display='flex';g.append(e);if(own){const q=B('×',()=>{M=M.filter(m=>m!==t);keep()},'x');q.setAttribute('aria-label',t+'を消す');q.style.marginLeft='-3px';g.append(q)}L.push(g)}if(v&&![...W,...M].includes(v)){const e=B('＋この言葉を足す',()=>{M.push(v);keep()});e.id='ad';L.push(e)}$('ws').replaceChildren(...L)};
 for(const e of document.querySelectorAll('[name=m]'))e.onchange=()=>{const R=ren();view();if(co())place();draw();if(!R&&/Android/.test(navigator.userAgent)&&P.some(numb)){P=P.filter(x=>!numb(x)||(URL.revokeObjectURL(x.u),false));draw();say('元の名前が分かるように、写真をもう一度選んでください');$('g').querySelector('input').click()}};
 $('w').oninput=()=>{words();reset()};words();
 const view=()=>{const R=ren(),C=co();$('rn').hidden=!R;$('wb').hidden=C;$('cb').hidden=!C||!site();$('cs').hidden=!C;$('stl').hidden=C;$('sp').textContent=C?'番号・写真の種類・設置先名・撮影日':R?'番号・言葉・現場名・撮影日':'現場名・撮影日';if(!C)return;
